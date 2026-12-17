@@ -53,21 +53,9 @@ export default function Inventory() {
     );
 
     return [
-      {
-        label: "Active listings",
-        value: products.length,
-        caption: "Crop listings currently visible in the marketplace.",
-      },
-      {
-        label: "Low-stock items",
-        value: lowStock,
-        caption: "Listings at 10 units or below that may need a refresh.",
-      },
-      {
-        label: "Catalog value",
-        value: formatCurrency(catalogValue),
-        caption: "Estimated gross listing value across current inventory.",
-      },
+      { label: "Listed Crops", value: products.length },
+      { label: "Low Stock", value: lowStock },
+      { label: "Stock Value", value: formatCurrency(catalogValue) },
     ];
   }, [products]);
 
@@ -76,7 +64,7 @@ export default function Inventory() {
   };
 
   const addProduct = async () => {
-    if (!form.name || !form.quantity || !form.pricePerUnit) {
+    if (!form.name?.trim() || !form.quantity || form.pricePerUnit === "" || !form.location?.trim()) {
       setFeedback({ type: "error", message: "Fill in the required product fields first." });
       return;
     }
@@ -123,24 +111,20 @@ export default function Inventory() {
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Inventory</span>
-          <h1>Keep your crop listings fresh, priced clearly, and ready for buyers.</h1>
-          <p>
-            Review current stock, watch for low quantity items, and publish new
-            listings without leaving your operations workspace.
-          </p>
-          <div className="button-row">
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={() => setFormVisible(true)}
-            >
-              Add product
-              <PackagePlus size={16} />
-            </button>
-          </div>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>My Crops</h1>
+          <p>Add crops for buyers to see and manage your stock.</p>
+        </div>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => setFormVisible(true)}
+          >
+            Add Crop
+            <PackagePlus size={16} />
+          </button>
         </div>
       </section>
 
@@ -149,7 +133,6 @@ export default function Inventory() {
           <article key={metric.label} className="metric-card">
             <div className="metric-label">{metric.label}</div>
             <div className="metric-value">{metric.value}</div>
-            <div className="metric-caption">{metric.caption}</div>
           </article>
         ))}
       </section>
@@ -287,6 +270,9 @@ export default function Inventory() {
                   <option value="kg">Kilogram</option>
                   <option value="quintal">Quintal</option>
                   <option value="ton">Ton</option>
+                  <option value="crate">Crate</option>
+                  <option value="bag">Bag</option>
+                  <option value="liter">Liter</option>
                 </select>
               </label>
 

@@ -36,40 +36,24 @@ export default function Notifications() {
     const read = notifications.filter((item) => item.read).length;
 
     return [
-      {
-        label: "Total notifications",
-        value: notifications.length,
-        caption: "Operational alerts generated across orders and listings.",
-      },
-      {
-        label: "Unread",
-        value: unread,
-        caption: "Updates that still need a review or follow-up.",
-      },
-      {
-        label: "Read",
-        value: read,
-        caption: "Notifications already acknowledged by the workspace.",
-      },
+      { label: "Total", value: notifications.length },
+      { label: "Unread", value: unread },
+      { label: "Read", value: read },
     ];
   }, [notifications]);
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Notifications</span>
-          <h1>Stay on top of activity without losing track of the details.</h1>
-          <p>
-            Review new alerts, mark updates as read, and keep product, demand, and
-            order changes visible for the whole workflow.
-          </p>
-          <div className="button-row">
-            <button type="button" className="button button-primary" onClick={markAllRead}>
-              Mark all as read
-              <BellRing size={16} />
-            </button>
-          </div>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>Notifications</h1>
+          <p>Updates on your orders, requests, and insurance.</p>
+        </div>
+        <div className="button-row">
+          <button type="button" className="button button-primary" onClick={markAllRead}>
+            Mark all as read
+            <BellRing size={16} />
+          </button>
         </div>
       </section>
 
@@ -78,7 +62,6 @@ export default function Notifications() {
           <article key={metric.label} className="metric-card">
             <div className="metric-label">{metric.label}</div>
             <div className="metric-value">{metric.value}</div>
-            <div className="metric-caption">{metric.caption}</div>
           </article>
         ))}
       </section>

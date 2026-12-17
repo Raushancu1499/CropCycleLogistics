@@ -5,12 +5,19 @@ services:
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: "20"
       - key: PORT
         value: 10000
       - key: MONGO_URI
         sync: false
       - key: JWT_SECRET
         sync: false
+      - key: ADMIN_ACCESS_KEY
+        sync: false
+      - key: MARKETPLACE_COMMISSION_RATE
+        value: "0.05"

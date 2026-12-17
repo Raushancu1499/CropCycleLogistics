@@ -24,27 +24,17 @@ export default function BuyerOrders() {
   const [error, setError] = useState("");
   const [selectedFarmer, setSelectedFarmer] = useState(null);
 
+  const loadOrders = async () => {
+    try {
+      const data = await apiFetch("/orders/buyer");
+      setOrders(Array.isArray(data) ? data : []);
+    } catch (loadError) {
+      setError(loadError.message);
+    }
+  };
+
   useEffect(() => {
-    let active = true;
-
-    const loadOrders = async () => {
-      try {
-        const data = await apiFetch("/orders/buyer");
-        if (active) {
-          setOrders(Array.isArray(data) ? data : []);
-        }
-      } catch (loadError) {
-        if (active) {
-          setError(loadError.message);
-        }
-      }
-    };
-
     loadOrders();
-
-    return () => {
-      active = false;
-    };
   }, []);
 
   const metrics = useMemo(() => {
@@ -54,52 +44,36 @@ export default function BuyerOrders() {
       .reduce((sum, item) => sum + Number(item.totalCost || 0), 0);
 
     return [
-      {
-        label: "Total orders",
-        value: orders.length,
-        caption: "Every order placed from the marketplace.",
-      },
-      {
-        label: "Orders in progress",
-        value: activeOrders,
-        caption: "Purchases still moving through approval or delivery.",
-      },
-      {
-        label: "Delivered value",
-        value: formatCurrency(deliveredValue),
-        caption: "Completed order spend across fulfilled deliveries.",
-      },
+      { label: "Total Orders", value: orders.length },
+      { label: "In Progress", value: activeOrders },
+      { label: "Delivered Value", value: formatCurrency(deliveredValue) },
     ];
   }, [orders]);
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Buyer orders</span>
-          <h1>Track every produce order from placement to delivery.</h1>
-          <p>
-            Follow current order status, review totals, and reopen farmer details
-            whenever you need to place a repeat order.
-          </p>
-          <div className="button-row">
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={() => navigate("/marketplace")}
-            >
-              Browse marketplace
-              <Store size={16} />
-            </button>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => navigate("/request-produce")}
-            >
-              Post a requirement
-              <ArrowRight size={16} />
-            </button>
-          </div>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>My Orders</h1>
+          <p>Track order status, message farmers, and reorder crops.</p>
+        </div>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => navigate("/marketplace")}
+          >
+            Marketplace
+            <Store size={16} />
+          </button>
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => navigate("/request-produce")}
+          >
+            Post Request
+            <ArrowRight size={16} />
+          </button>
         </div>
       </section>
 
@@ -108,7 +82,6 @@ export default function BuyerOrders() {
           <article key={metric.label} className="metric-card">
             <div className="metric-label">{metric.label}</div>
             <div className="metric-value">{metric.value}</div>
-            <div className="metric-caption">{metric.caption}</div>
           </article>
         ))}
       </section>
@@ -185,6 +158,7 @@ export default function BuyerOrders() {
         <FarmerProfileModal
           farmerId={selectedFarmer}
           onClose={() => setSelectedFarmer(null)}
+          onOrderPlaced={loadOrders}
         />
       ) : null}
     </AppFrame>

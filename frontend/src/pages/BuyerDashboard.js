@@ -72,68 +72,39 @@ export default function BuyerDashboard() {
 
   const metrics = useMemo(
     () => [
-      {
-        label: "Open requirements",
-        value: dashboard.stats.openRequirements || 0,
-        caption: "Demand briefs that still need farmer coverage.",
-      },
-      {
-        label: "Reviewing responses",
-        value: dashboard.stats.reviewingRequirements || 0,
-        caption: "Requirements with active farmer quotes to compare.",
-      },
-      {
-        label: "Matched suppliers",
-        value: dashboard.stats.matchedRequirements || 0,
-        caption: "Briefs where you have already selected a farmer.",
-      },
-      {
-        label: "Response coverage",
-        value: `${dashboard.stats.responseCoverage || 0}%`,
-        caption: "Share of active requirements that already have responses.",
-      },
-      {
-        label: "Pending orders",
-        value: dashboard.stats.pendingOrders || 0,
-        caption: "Marketplace orders still in motion.",
-      },
-      {
-        label: "Spend to date",
-        value: formatCurrency(dashboard.stats.totalSpent || 0),
-        caption: "Delivered order value across completed purchases.",
-      },
+      { label: "Open Requests", value: dashboard.stats.openRequirements || 0 },
+      { label: "Quotes Received", value: dashboard.stats.reviewingRequirements || 0 },
+      { label: "Matched", value: dashboard.stats.matchedRequirements || 0 },
+      { label: "Active Orders", value: dashboard.stats.pendingOrders || 0 },
+      { label: "Total Spent", value: formatCurrency(dashboard.stats.totalSpent || 0) },
     ],
     [dashboard.stats]
   );
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Buyer control center</span>
-          <h1>Watch sourcing briefs move from open demand to selected supplier.</h1>
-          <p>
-            Track which requests need more farmer coverage, compare the latest quotes,
-            and keep existing orders moving without losing the operational picture.
-          </p>
-          <div className="button-row">
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={() => navigate("/request-produce")}
-            >
-              Post a requirement
-              <ClipboardList size={16} />
-            </button>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => navigate("/marketplace")}
-            >
-              Explore marketplace
-              <Store size={16} />
-            </button>
-          </div>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>Buyer Home</h1>
+          <p>Post what you need, compare farmer quotes, and track orders.</p>
+        </div>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => navigate("/request-produce")}
+          >
+            Post Request
+            <ClipboardList size={16} />
+          </button>
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => navigate("/marketplace")}
+          >
+            Marketplace
+            <Store size={16} />
+          </button>
         </div>
       </section>
 
@@ -142,7 +113,6 @@ export default function BuyerDashboard() {
           <article key={metric.label} className="metric-card">
             <div className="metric-label">{metric.label}</div>
             <div className="metric-value">{metric.value}</div>
-            <div className="metric-caption">{metric.caption}</div>
           </article>
         ))}
       </section>

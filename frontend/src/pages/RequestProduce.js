@@ -1,8 +1,6 @@
 import {
   ArrowRight,
   ClipboardList,
-  ShieldCheck,
-  Truck,
 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -57,42 +55,14 @@ export default function RequestProduce() {
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Custom produce request</span>
-          <h1>Post a structured sourcing brief and collect comparable farmer offers.</h1>
-          <p>
-            Capture timing, quality, budget, and logistics in one place so farmers
-            can respond with accurate pricing and a realistic fulfillment plan.
-          </p>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>Post Crop Request</h1>
+          <p>Tell farmers what crop, quantity, and delivery date you need.</p>
         </div>
       </section>
 
       {error && <div className="alert error">{error}</div>}
-
-      <section className="card-grid">
-        <article className="metric-card">
-          <div className="metric-label">Clear brief</div>
-          <div className="metric-value">Detailed</div>
-          <div className="metric-caption">
-            Add quality, packaging, and urgency so farmers know exactly what to quote.
-          </div>
-        </article>
-        <article className="metric-card">
-          <div className="metric-label">Response ready</div>
-          <div className="metric-value">Flexible</div>
-          <div className="metric-caption">
-            Farmers can answer with their own quantity, unit price, and earliest date.
-          </div>
-        </article>
-        <article className="metric-card">
-          <div className="metric-label">Logistics match</div>
-          <div className="metric-value">Aligned</div>
-          <div className="metric-caption">
-            Pickup or delivery preference is shared upfront before you select a supplier.
-          </div>
-        </article>
-      </section>
 
       <section className="surface-card">
         <div className="section-heading">
@@ -298,39 +268,9 @@ export default function RequestProduce() {
             />
           </label>
 
-          <div className="card-grid">
-            <article className="surface-card soft">
-              <div className="section-heading compact">
-                <div>
-                  <span className="eyebrow">Response quality</span>
-                  <h2>Sharper pricing and fewer calls</h2>
-                </div>
-                <ShieldCheck size={18} />
-              </div>
-              <p className="muted-copy">
-                Detailed briefs help farmers respond with practical pricing instead of
-                vague follow-up questions.
-              </p>
-            </article>
-
-            <article className="surface-card soft">
-              <div className="section-heading compact">
-                <div>
-                  <span className="eyebrow">Fulfillment planning</span>
-                  <h2>Better delivery coordination</h2>
-                </div>
-                <Truck size={18} />
-              </div>
-              <p className="muted-copy">
-                Preferred delivery mode and packaging expectations reduce last-minute
-                coordination issues once a farmer is selected.
-              </p>
-            </article>
-          </div>
-
           <div className="button-row">
             <button type="submit" className="button button-primary" disabled={saving}>
-              {saving ? "Posting request..." : "Post requirement"}
+              {saving ? "Posting request..." : "Post request"}
               {!saving && <ArrowRight size={16} />}
             </button>
           </div>

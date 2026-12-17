@@ -52,7 +52,7 @@ export const getAdminDashboard = async (_req, res) => {
       adRevenueEntries,
     ] = await Promise.all([
       User.find().sort({ createdAt: -1 }),
-      Product.find()
+      Product.find({ isCustomOrder: { $ne: true } })
         .populate("farmerId", "name phone location")
         .sort({ createdAt: -1 }),
       Order.find()
@@ -137,7 +137,13 @@ export const createAdRevenueEntry = async (req, res) => {
 
     const normalizedAmount = Number(amount);
 
-    if (!advertiserName || !campaignName || !placement || !normalizedAmount) {
+    if (
+      !advertiserName?.trim() ||
+      !campaignName?.trim() ||
+      !placement ||
+      !Number.isFinite(normalizedAmount) ||
+      normalizedAmount <= 0
+    ) {
       return res.status(400).json({ message: "All required ad fields must be filled" });
     }
 

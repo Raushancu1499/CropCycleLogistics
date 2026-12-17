@@ -2,12 +2,13 @@ import { LoaderCircle, MapPin, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { apiFetch, formatCurrency, mediaUrl } from "../utils/api";
 
-export default function FarmerProfileModal({ farmerId, onClose }) {
+export default function FarmerProfileModal({ farmerId, onClose, onOrderPlaced }) {
   const [farmer, setFarmer] = useState(null);
   const [selectedProduct, setSelectedProduct] = useState(null);
   const [quantity, setQuantity] = useState("");
   const [placingOrder, setPlacingOrder] = useState(false);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -33,19 +34,34 @@ export default function FarmerProfileModal({ farmerId, onClose }) {
   }, [farmerId]);
 
   const placeOrder = async () => {
+    const qty = Number(quantity);
+    if (!Number.isFinite(qty) || qty <= 0) {
+      setError("Please enter a valid positive quantity.");
+      return;
+    }
+    if (qty > Number(selectedProduct.quantity)) {
+      setError(`Only ${selectedProduct.quantity} ${selectedProduct.unit} available.`);
+      return;
+    }
+
     try {
       setPlacingOrder(true);
       setError("");
+      setSuccessMessage("");
       await apiFetch("/orders", {
         method: "POST",
         body: JSON.stringify({
           productId: selectedProduct._id,
-          quantity: Number(quantity),
+          quantity: qty,
           deliveryMode: "buyer_pickup",
         }),
       });
+      const updated = await apiFetch(`/farmers/${farmerId}`);
+      setFarmer(updated);
+      setSuccessMessage(`Order placed for ${qty} ${selectedProduct.unit} of ${selectedProduct.name}.`);
       setSelectedProduct(null);
       setQuantity("");
+      onOrderPlaced?.();
     } catch (placeError) {
       setError(placeError.message);
     } finally {
@@ -74,6 +90,7 @@ export default function FarmerProfileModal({ farmerId, onClose }) {
         )}
 
         {error && <div className="alert error">{error}</div>}
+        {successMessage && <div className="alert success">{successMessage}</div>}
 
         {farmer && (
           <>
@@ -103,15 +120,17 @@ export default function FarmerProfileModal({ farmerId, onClose }) {
                         )}
                       </div>
                       <div className="record-side">
-                        <img
-                          className="tiny-product"
-                          src={
-                            product.image
-                              ? mediaUrl(product.image)
-                              : "https://via.placeholder.com/120x90?text=Crop"
-                          }
-                          alt={product.name}
-                        />
+                        {product.image ? (
+                          <img
+                            className="tiny-product"
+                            src={mediaUrl(product.image)}
+                            alt={product.name}
+                          />
+                        ) : (
+                          <div className="tiny-product product-placeholder" style={{ fontSize: 11 }}>
+                            {product.name}
+                          </div>
+                        )}
                         <div className="price-tag">
                           {formatCurrency(product.pricePerUnit)} / {product.unit}
                         </div>

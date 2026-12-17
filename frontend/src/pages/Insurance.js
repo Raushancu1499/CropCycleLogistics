@@ -135,37 +135,29 @@ export default function Insurance() {
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Insurance center</span>
-          <h1>Buy crop protection plans and track policy decisions from one place.</h1>
-          <p>
-            Choose a plan, submit crop details, and keep policy certificates available
-            next to your daily operations.
-          </p>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>Crop Insurance</h1>
+          <p>Apply for crop protection and download your policy PDF.</p>
         </div>
       </section>
 
       <section className="card-grid">
         <article className="metric-card">
-          <div className="metric-label">Policies filed</div>
+          <div className="metric-label">Total Policies</div>
           <div className="metric-value">{summary.total}</div>
-          <div className="metric-caption">Applications logged in the system.</div>
         </article>
         <article className="metric-card">
-          <div className="metric-label">Pending review</div>
+          <div className="metric-label">Pending</div>
           <div className="metric-value">{summary.pending}</div>
-          <div className="metric-caption">Policies still under admin review.</div>
         </article>
         <article className="metric-card">
           <div className="metric-label">Approved</div>
           <div className="metric-value">{summary.approved}</div>
-          <div className="metric-caption">Policies cleared for certificate download.</div>
         </article>
         <article className="metric-card">
-          <div className="metric-label">Premium paid</div>
+          <div className="metric-label">Premium Paid</div>
           <div className="metric-value">{formatCurrency(summary.premiumPaid)}</div>
-          <div className="metric-caption">Total insurance premium value submitted.</div>
         </article>
       </section>
 
@@ -243,6 +235,7 @@ export default function Insurance() {
               <span className="field-label">Claim amount</span>
               <input
                 type="number"
+                min="1"
                 value={form.claimAmount}
                 onChange={(event) =>
                   setForm({ ...form, claimAmount: event.target.value })

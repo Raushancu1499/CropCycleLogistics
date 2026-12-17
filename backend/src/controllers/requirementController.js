@@ -6,6 +6,13 @@ import { sendNotification } from "../utils/sendNotification.js";
 
 const urgencyRank = { routine: 0, priority: 1, urgent: 2 };
 const responseStatusRank = { selected: 0, submitted: 1, declined: 2, withdrawn: 3 };
+const PRODUCT_UNIT_MAP = {
+  crates: "crate",
+  bags: "bag",
+  liters: "liter",
+};
+
+const normalizeProductUnit = (unit) => PRODUCT_UNIT_MAP[unit] || unit;
 
 const toIdString = (value) => {
   if (!value) return "";
@@ -142,6 +149,11 @@ const markRequirementMatched = (requirement, selectedResponse) => {
 };
 
 const reopenRequirementState = (requirement) => {
+  if (requirement.selectedResponseId || requirement.acceptedBy) {
+    requirement.status = "matched";
+    return;
+  }
+
   requirement.selectedResponseId = null;
   requirement.acceptedBy = null;
   requirement.farmerContact = "";
@@ -436,16 +448,16 @@ export const selectRequirementResponse = async (req, res) => {
     const dummyProduct = await Product.create({
       farmerId: response.farmerId,
       name: requirement.productName,
-      category: "Vegetables", // default
-      unit: requirement.unit,
+      unit: normalizeProductUnit(requirement.unit),
       pricePerUnit: response.unitPrice,
-      quantity: response.proposedQuantity,
+      quantity: 0,
+      isCustomOrder: true,
       location: response.farmerLocation || "Unknown",
       description: "Auto-generated from buyer requirement match",
     });
 
-    const order = await Order.create({
-      buyerId: requirement.buyerId,
+    await Order.create({
+      buyerId: requirement.buyerId?._id || requirement.buyerId,
       farmerId: response.farmerId,
       productId: dummyProduct._id,
       quantity: response.proposedQuantity,
@@ -462,7 +474,7 @@ export const selectRequirementResponse = async (req, res) => {
       {
         title: "Response selected",
         type: "success",
-        link: "/buyer-requests",
+        link: "/farmer-orders",
       }
     );
 
@@ -592,16 +604,16 @@ export const decideRequirement = async (req, res) => {
     const dummyProduct = await Product.create({
       farmerId: response.farmerId,
       name: requirement.productName,
-      category: "Vegetables",
-      unit: requirement.unit,
+      unit: normalizeProductUnit(requirement.unit),
       pricePerUnit: response.unitPrice,
-      quantity: response.proposedQuantity,
+      quantity: 0,
+      isCustomOrder: true,
       location: response.farmerLocation || "Unknown",
       description: "Auto-generated from buyer requirement match",
     });
 
-    const order = await Order.create({
-      buyerId: requirement.buyerId,
+    await Order.create({
+      buyerId: requirement.buyerId?._id || requirement.buyerId,
       farmerId: response.farmerId,
       productId: dummyProduct._id,
       quantity: response.proposedQuantity,
@@ -708,7 +720,7 @@ export const getFarmerRequirementDashboard = async (req, res) => {
     }
 
     const [products, orders, requirements] = await Promise.all([
-      Product.find({ farmerId: req.user.id }).sort({ createdAt: -1 }),
+      Product.find({ farmerId: req.user.id, isCustomOrder: { $ne: true } }).sort({ createdAt: -1 }),
       Order.find({ farmerId: req.user.id })
         .populate("productId", "name unit pricePerUnit")
         .populate("buyerId", "name phone location")

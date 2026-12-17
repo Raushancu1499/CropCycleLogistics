@@ -175,32 +175,25 @@ export default function BuyerRequests() {
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Buyer demand board</span>
-          <h1>Answer open buying briefs with real quotes and timelines.</h1>
-          <p>
-            Compare demand against your current inventory and respond with a structured
-            offer buyers can review beside other farmer responses.
-          </p>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>Buyer Requests</h1>
+          <p>See what buyers need and send your price and delivery date.</p>
         </div>
       </section>
 
       <section className="card-grid">
         <article className="metric-card">
-          <div className="metric-label">Live opportunities</div>
+          <div className="metric-label">Open Requests</div>
           <div className="metric-value">{stats.live}</div>
-          <div className="metric-caption">Buyer briefs open for a farmer response.</div>
         </article>
         <article className="metric-card">
-          <div className="metric-label">My responses</div>
+          <div className="metric-label">My Quotes</div>
           <div className="metric-value">{stats.responses}</div>
-          <div className="metric-caption">Quotes you have already sent to buyers.</div>
         </article>
         <article className="metric-card">
-          <div className="metric-label">Matched briefs</div>
+          <div className="metric-label">Matched</div>
           <div className="metric-value">{stats.matched}</div>
-          <div className="metric-caption">Requirements where your response was selected.</div>
         </article>
       </section>
 

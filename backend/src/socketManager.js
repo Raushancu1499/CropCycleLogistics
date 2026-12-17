@@ -56,16 +56,20 @@ export function initSocket(httpServer) {
         const room = `order:${orderId}`;
         socket.join(room);
 
-        // Fetch or create the chat document
-        let chat = await Chat.findOne({ orderId });
-        if (!chat) {
-          chat = await Chat.create({
-            orderId,
-            buyerId: order.buyerId,
-            farmerId: order.farmerId,
-            messages: [],
-          });
-        }
+        // Fetch or atomically create the chat document (avoids duplicate-key races)
+        const chat = await Chat.findOneAndUpdate(
+          { orderId },
+          {
+            $setOnInsert: {
+              orderId,
+              buyerId: order.buyerId,
+              farmerId: order.farmerId,
+              messages: [],
+              lastMessageAt: new Date(),
+            },
+          },
+          { new: true, upsert: true }
+        );
 
         // Mark all messages as read by this user
         await Chat.updateOne(
@@ -111,6 +115,11 @@ export function initSocket(httpServer) {
         const chat = await Chat.findOneAndUpdate(
           { orderId },
           {
+            $setOnInsert: {
+              orderId,
+              buyerId: order.buyerId,
+              farmerId: order.farmerId,
+            },
             $push: { messages: newMessage },
             $set: { lastMessageAt: new Date() },
           },
@@ -155,6 +164,11 @@ export function initSocket(httpServer) {
     socket.on("update_delivery_status", async ({ orderId, status }) => {
       try {
         const ALLOWED_STATUSES = ["pending", "approved", "rejected", "on_route", "delivered"];
+        const TRANSITIONS = {
+          pending: ["approved", "rejected"],
+          approved: ["on_route"],
+          on_route: ["delivered"],
+        };
         if (!ALLOWED_STATUSES.includes(status)) {
           return socket.emit("error", { message: "Invalid status" });
         }
@@ -163,13 +177,31 @@ export function initSocket(httpServer) {
           return socket.emit("error", { message: "Only farmers or admins can update delivery status" });
         }
 
-        const order = await Order.findByIdAndUpdate(
-          orderId,
-          { $set: { status } },
-          { new: true }
-        ).populate("buyerId", "name").populate("farmerId", "name");
+        const existing = await Order.findById(orderId).populate("productId");
+        if (!existing) return socket.emit("error", { message: "Order not found" });
 
-        if (!order) return socket.emit("error", { message: "Order not found" });
+        if (user.role === "farmer" && existing.farmerId.toString() !== user.id) {
+          return socket.emit("error", { message: "Access denied" });
+        }
+
+        const allowedNext = TRANSITIONS[existing.status] || [];
+        if (!allowedNext.includes(status)) {
+          return socket.emit("error", {
+            message: `Orders in ${existing.status} can only move to ${allowedNext.join(", ") || "no further status"}`,
+          });
+        }
+
+        if (status === "rejected" && existing.productId) {
+          existing.productId.quantity += existing.quantity;
+          await existing.productId.save();
+        }
+
+        existing.status = status;
+        await existing.save();
+
+        const order = await Order.findById(orderId)
+          .populate("buyerId", "name")
+          .populate("farmerId", "name");
 
         // Push status update to both parties
         const payload = {
@@ -180,11 +212,10 @@ export function initSocket(httpServer) {
           updatedAt: new Date().toISOString(),
         };
 
-        io.to(`user:${order.buyerId._id}`).emit("delivery_status_update", payload);
-        io.to(`user:${order.farmerId._id}`).emit("delivery_status_update", payload);
-
-        // Broadcast inside the order chat room too (status card)
-        io.to(`order:${orderId}`).emit("delivery_status_update", payload);
+        io.to(`user:${order.buyerId._id}`)
+          .to(`user:${order.farmerId._id}`)
+          .to(`order:${orderId}`)
+          .emit("delivery_status_update", payload);
 
         socket.emit("status_updated", payload);
       } catch (err) {

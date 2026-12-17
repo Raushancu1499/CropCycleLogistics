@@ -1,5 +1,6 @@
 import Order from "../models/order.js";
 import Product from "../models/Product.js";
+import { getIO } from "../socketManager.js";
 import { sendNotification } from "../utils/sendNotification.js";
 
 const validStatuses = ["pending", "approved", "rejected", "on_route", "delivered"];
@@ -24,8 +25,11 @@ export const placeOrder = async (req, res) => {
     const normalizedQuantity = Number(quantity);
     const normalizedDistance = Math.max(Number(distanceKm) || 0, 0);
 
-    if (!productId || !normalizedQuantity || normalizedQuantity <= 0) {
+    if (!productId || !Number.isFinite(normalizedQuantity) || normalizedQuantity <= 0) {
       return res.status(400).json({ message: "Please provide a valid quantity" });
+    }
+    if (!["buyer_pickup", "farmer_delivery"].includes(deliveryMode)) {
+      return res.status(400).json({ message: "Invalid delivery mode" });
     }
 
     const product = await Product.findById(productId).populate(
@@ -157,6 +161,21 @@ export const updateOrderStatus = async (req, res) => {
         link: "/buyer-orders",
       }
     );
+
+    const io = getIO();
+    if (io) {
+      const payload = {
+        orderId: String(order._id),
+        orderCode: order.orderCode,
+        status,
+        updatedBy: req.user.name || "Farmer",
+        updatedAt: new Date().toISOString(),
+      };
+      io.to(`user:${order.buyerId._id}`)
+        .to(`user:${order.farmerId}`)
+        .to(`order:${order._id}`)
+        .emit("delivery_status_update", payload);
+    }
 
     res.json({ message: "Order status updated successfully", order });
   } catch (error) {

@@ -9,8 +9,9 @@ export const applyInsurance = async (req, res) => {
     if (req.user?.role !== "farmer") {
       return res.status(403).json({ error: "Only farmers can apply for insurance" });
     }
-    if (!cropName || !areaSize || !disasterType || !claimAmount) {
-      return res.status(400).json({ error: "All fields are required" });
+    const normalizedClaimAmount = Number(claimAmount);
+    if (!cropName?.trim() || !areaSize?.trim() || !disasterType?.trim() || !Number.isFinite(normalizedClaimAmount) || normalizedClaimAmount <= 0) {
+      return res.status(400).json({ error: "All fields are required with a positive claim amount" });
     }
 
     const selectedPlan = getInsurancePlan(planName);
@@ -21,7 +22,7 @@ export const applyInsurance = async (req, res) => {
       cropName: cropName.trim(),
       areaSize: areaSize.trim(),
       disasterType: disasterType.trim(),
-      claimAmount: Number(claimAmount),
+      claimAmount: normalizedClaimAmount,
       premiumAmount: selectedPlan.premiumAmount,
       status: "pending",
     });

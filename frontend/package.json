@@ -1,5 +1,5 @@
 {
-  "name": "frontendneew",
+  "name": "cropcycle-logistics",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
@@ -27,6 +27,13 @@
       "react-app",
       "react-app/jest"
     ]
+  },
+  "jest": {
+    "moduleNameMapper": {
+      "^react-router-dom$": "<rootDir>/node_modules/react-router-dom/dist/index.js",
+      "^react-router/dom$": "<rootDir>/node_modules/react-router/dist/development/dom-export.js",
+      "^react-router$": "<rootDir>/node_modules/react-router/dist/development/index.js"
+    }
   },
   "browserslist": {
     "production": [

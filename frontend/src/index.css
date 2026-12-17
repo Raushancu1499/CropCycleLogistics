@@ -1,4 +1,4 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;0,900;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 
 /* ─── Design Tokens ─────────────────────────────────────── */
 :root {
@@ -38,7 +38,7 @@ html, body, #root {
 body {
   margin: 0;
   color: var(--text);
-  font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.6;
   background:
@@ -51,7 +51,8 @@ body {
 
 h1, h2, h3, h4 {
   margin: 0;
-  font-family: "Fraunces", Georgia, "Palatino Linotype", serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-weight: 700;
   letter-spacing: -0.025em;
   line-height: 1.2;
 }
@@ -360,6 +361,35 @@ button:disabled {
   flex: 1;
 }
 
+/* ─── Page Header (compact, non-repetitive) ─────────────── */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 20px 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.page-header-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.page-header-copy h1 {
+  font-size: clamp(20px, 2.5vw, 26px);
+  color: var(--text);
+}
+
+.page-header-copy p {
+  font-size: 14px;
+  color: var(--muted);
+}
+
 /* ─── Hero Banner ─────────────────────────────────────────── */
 .hero-banner {
   position: relative;
@@ -608,7 +638,9 @@ button:disabled {
 .metric-value {
   margin-top: 10px;
   font-size: 30px;
-  font-family: "Fraunces", Georgia, "Palatino Linotype", serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
   color: var(--primary);
   font-weight: 700;
 }
@@ -723,7 +755,7 @@ button:disabled {
 
 .record-title {
   font-size: 16px;
-  font-family: "Fraunces", Georgia, "Palatino Linotype", serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   font-weight: 600;
   color: var(--text);
 }
@@ -1108,8 +1140,8 @@ button:disabled {
   }
 
   .auth-aside {
-    padding: 36px 40px;
-    gap: 28px;
+    padding: 32px 32px;
+    gap: 20px;
   }
 }
 
@@ -1117,7 +1149,7 @@ button:disabled {
   .sidebar {
     position: fixed;
     inset: 0 auto 0 0;
-    width: min(300px, 85vw);
+    width: min(290px, 84vw);
     min-height: 100vh;
     transform: translateX(-110%);
     transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1133,41 +1165,120 @@ button:disabled {
   }
 
   .page-content {
-    padding: 18px;
+    padding: 14px;
+    gap: 16px;
   }
 }
 
 @media (max-width: 720px) {
-  .hero-banner {
-    padding: 28px 24px;
+  .topbar {
+    padding: 10px 14px;
+    gap: 10px;
   }
 
-  .section-heading,
-  .topbar,
-  .topbar-actions,
-  .topbar-subtitle {
+  .topbar-subtitle,
+  .topbar-profile {
+    display: none;
+  }
+
+  .topbar-title {
+    font-size: 15px;
+  }
+
+  .topbar-actions .button {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  .hero-banner {
+    padding: 22px 18px;
+    border-radius: var(--radius-lg);
+  }
+
+  .page-header {
+    padding: 16px;
     flex-direction: column;
     align-items: stretch;
   }
 
-  .topbar-leading {
-    align-items: flex-start;
+  .section-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 14px;
   }
 
-  .topbar-profile {
-    width: 100%;
+  .card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .metric-card {
+    padding: 14px;
+    border-radius: var(--radius-md);
+  }
+
+  .metric-value {
+    font-size: 22px;
+    margin-top: 6px;
+  }
+
+  .product-grid,
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .surface-card {
+    padding: 16px;
+    border-radius: var(--radius-md);
   }
 
   .record-row {
     grid-template-columns: 1fr;
+    padding: 14px;
+    gap: 10px;
   }
 
-  .auth-aside,
+  .button {
+    min-height: 44px;
+    padding: 10px 14px;
+  }
+
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .modal-backdrop {
+    padding: 10px;
+    align-items: flex-end;
+  }
+
+  .modal-card {
+    padding: 20px 16px;
+    border-radius: 20px 20px 14px 14px;
+    max-height: 90vh;
+  }
+
+  .auth-aside {
+    display: none;
+  }
+
   .auth-panel {
-    padding: 28px 22px;
+    padding: 16px;
+    align-items: flex-start;
+    padding-top: 28px;
   }
 
   .auth-card {
-    padding: 28px 24px;
+    padding: 22px 18px;
+  }
+
+  .inline-action-row {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
   }
 }

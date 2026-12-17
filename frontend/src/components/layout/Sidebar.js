@@ -26,20 +26,20 @@ export default function Sidebar({ isOpen, onClose, onLogout }) {
       ? [
           { label: "Dashboard", icon: Gauge, path: dashboardPath },
           { label: "Marketplace", icon: Store, path: "/marketplace" },
-          { label: "Ad Revenue", icon: Megaphone, path: "/admin-dashboard" },
+          { label: "Ad Revenue", icon: Megaphone, path: "/admin-dashboard#ad-revenue" },
         ]
       : role === "farmer"
         ? [
-            { label: "Dashboard", icon: Gauge, path: dashboardPath },
-            { label: "Buyer Demand", icon: PackageSearch, path: "/buyer-requests" },
-            { label: "My Inventory", icon: Warehouse, path: "/inventory" },
+            { label: "Home", icon: Gauge, path: dashboardPath },
+            { label: "Buyer Requests", icon: PackageSearch, path: "/buyer-requests" },
+            { label: "My Crops", icon: Warehouse, path: "/inventory" },
             { label: "Orders", icon: ShoppingBag, path: "/farmer-orders" },
-            { label: "Insurance", icon: ShieldCheck, path: "/insurance" },
+            { label: "Crop Insurance", icon: ShieldCheck, path: "/insurance" },
             { label: "Marketplace", icon: Store, path: "/marketplace" },
           ]
         : [
-            { label: "Dashboard", icon: Gauge, path: dashboardPath },
-            { label: "Request Produce", icon: ClipboardList, path: "/request-produce" },
+            { label: "Home", icon: Gauge, path: dashboardPath },
+            { label: "Post Request", icon: ClipboardList, path: "/request-produce" },
             { label: "My Requests", icon: PackageSearch, path: "/my-requests" },
             { label: "Marketplace", icon: Store, path: "/marketplace" },
             { label: "My Orders", icon: ShoppingBag, path: "/buyer-orders" },
@@ -68,9 +68,6 @@ export default function Sidebar({ isOpen, onClose, onLogout }) {
               <Sprout size={14} />
               <span>CropCycle</span>
             </div>
-            <p className="sidebar-copy">
-              Fresh produce coordination for buyers, farmers, and logistics planning.
-            </p>
           </div>
 
           <div className="sidebar-meta">
@@ -83,9 +80,12 @@ export default function Sidebar({ isOpen, onClose, onLogout }) {
           <nav className="sidebar-links">
             {menu.map((item) => {
               const Icon = item.icon;
-              const isActive =
-                location.pathname === item.path ||
-                (item.path !== "/" && location.pathname.startsWith(`${item.path}/`));
+              const [itemPath, itemHash] = item.path.split("#");
+              const isActive = itemHash
+                ? location.pathname === itemPath && location.hash === `#${itemHash}`
+                : (location.pathname === itemPath ||
+                    (itemPath !== "/" && location.pathname.startsWith(`${itemPath}/`))) &&
+                  (!location.hash || itemPath !== "/admin-dashboard");
 
               return (
                 <button

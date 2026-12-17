@@ -3,7 +3,6 @@ import {
   LoaderCircle,
   Package,
   ShoppingBag,
-  Sprout,
   TrendingUp,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -84,68 +83,40 @@ export default function FarmerDashboard() {
 
   const metrics = useMemo(
     () => [
-      {
-        label: "Live opportunities",
-        value: dashboard.stats.liveOpportunities || 0,
-        caption: "Buyer requirements that still need farmer responses.",
-      },
-      {
-        label: "Submitted responses",
-        value: dashboard.stats.submittedResponses || 0,
-        caption: "Proposals you have already placed and are waiting on.",
-      },
-      {
-        label: "Accepted matches",
-        value: dashboard.stats.acceptedMatches || 0,
-        caption: "Requirements where the buyer selected your response.",
-      },
-      {
-        label: "Active orders",
-        value: dashboard.stats.activeOrders || 0,
-        caption: "Orders currently pending approval, dispatch, or transit.",
-      },
-      {
-        label: "Delivered revenue",
-        value: formatCurrency(dashboard.stats.totalRevenue || 0),
-        caption: "Revenue from completed deliveries.",
-      },
-      {
-        label: "Inventory items",
-        value: dashboard.stats.inventoryItems || 0,
-        caption: "Products currently available in your catalog.",
-      },
+      { label: "Open Requests", value: dashboard.stats.liveOpportunities || 0 },
+      { label: "Quotes Sent", value: dashboard.stats.submittedResponses || 0 },
+      { label: "Matched", value: dashboard.stats.acceptedMatches || 0 },
+      { label: "Active Orders", value: dashboard.stats.activeOrders || 0 },
+      { label: "Earnings", value: formatCurrency(dashboard.stats.totalRevenue || 0) },
+      { label: "My Crops", value: dashboard.stats.inventoryItems || 0 },
     ],
     [dashboard.stats]
   );
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Farmer operations hub</span>
-          <h1>See inventory-fit demand, response progress, and order movement in one view.</h1>
-          <p>
-            The dashboard now highlights the buyer opportunities most aligned with
-            your stock so you can respond faster and turn inventory into revenue.
-          </p>
-          <div className="button-row">
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={() => navigate("/buyer-requests")}
-            >
-              Review demand board
-              <ClipboardList size={16} />
-            </button>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => navigate("/inventory")}
-            >
-              Manage inventory
-              <Package size={16} />
-            </button>
-          </div>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>Farmer Home</h1>
+          <p>Check buyer requests, active orders, and your crop stock.</p>
+        </div>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => navigate("/buyer-requests")}
+          >
+            Buyer Requests
+            <ClipboardList size={16} />
+          </button>
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => navigate("/inventory")}
+          >
+            My Crops
+            <Package size={16} />
+          </button>
         </div>
       </section>
 
@@ -154,7 +125,6 @@ export default function FarmerDashboard() {
           <article key={metric.label} className="metric-card">
             <div className="metric-label">{metric.label}</div>
             <div className="metric-value">{metric.value}</div>
-            <div className="metric-caption">{metric.caption}</div>
           </article>
         ))}
       </section>
@@ -359,19 +329,6 @@ export default function FarmerDashboard() {
             </div>
           </section>
 
-          <section className="surface-card soft">
-            <div className="section-heading">
-              <div>
-                <span className="eyebrow">Growth signal</span>
-                <h2>Where this dashboard helps most</h2>
-              </div>
-              <Sprout size={18} />
-            </div>
-            <p className="muted-copy">
-              Opportunities are ranked with inventory-fit scoring so farmers can focus
-              on the requests most likely to convert instead of scanning the whole board manually.
-            </p>
-          </section>
         </>
       )}
     </AppFrame>

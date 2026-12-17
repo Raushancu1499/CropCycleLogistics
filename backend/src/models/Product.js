@@ -43,6 +43,11 @@ const productSchema = new mongoose.Schema(
     image: { 
       type: String 
     },
+
+    isCustomOrder: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true }
 );

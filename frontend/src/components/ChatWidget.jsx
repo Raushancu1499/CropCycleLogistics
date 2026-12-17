@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { apiFetch, formatDate, getUser } from "../utils/api";
-import { useOrderChat } from "../utils/useSocket";
+import { useOrderChat, useSocketEvents } from "../utils/useSocket";
 
 // ─── Inline styles (no external CSS dependency) ────────────────────────────
 const S = {
   fab: {
     position: "fixed",
-    bottom: "28px",
-    right: "28px",
+    bottom: "18px",
+    right: "18px",
     zIndex: 1200,
-    width: "58px",
-    height: "58px",
+    width: "54px",
+    height: "54px",
     borderRadius: "50%",
     background: "linear-gradient(135deg,#16a34a,#15803d)",
     border: "none",
@@ -41,13 +41,11 @@ const S = {
   },
   panel: {
     position: "fixed",
-    bottom: "100px",
-    right: "28px",
+    bottom: "82px",
+    right: "12px",
     zIndex: 1199,
-    width: "380px",
-    maxWidth: "calc(100vw - 40px)",
-    height: "560px",
-    maxHeight: "calc(100vh - 120px)",
+    width: "min(380px, calc(100vw - 24px))",
+    height: "min(540px, calc(100vh - 104px))",
     borderRadius: "20px",
     background: "#fff",
     boxShadow: "0 24px 64px rgba(0,0,0,0.18)",
@@ -255,7 +253,6 @@ function ChatPane({ orderId, orderCode, partnerName, onBack }) {
   const { messages, isTyping, sendMessage, sendTyping } = useOrderChat(orderId);
   const [text, setText] = useState("");
   const bottomRef = useRef(null);
-  const deliveryUpdates = messages.filter((m) => m.__type === "status");
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -299,7 +296,8 @@ function ChatPane({ orderId, orderCode, partnerName, onBack }) {
         )}
         {messages.map((m) => {
           if (m.__type === "status") return null; // rendered inline
-          const isMine = m.senderId === user?.id || m.senderId?._id === user?.id;
+          const isMine =
+            String(m.senderId?._id || m.senderId) === String(user?.id);
           return (
             <div key={m._id} style={S.msgRow(isMine)}>
               {!isMine && (
@@ -437,17 +435,36 @@ export default function ChatWidget({ unreadCount = 0 }) {
   }, []);
 
   useEffect(() => {
+    loadInbox();
+  }, [loadInbox]);
+
+  useEffect(() => {
     if (open) loadInbox();
   }, [open, loadInbox]);
+
+  const handleIncomingChatNotif = useCallback(
+    (payload) => {
+      if (activeChat?.orderId === payload?.orderId) return;
+      loadInbox();
+    },
+    [activeChat?.orderId, loadInbox]
+  );
+
+  useSocketEvents({ onChatNotification: handleIncomingChatNotif });
 
   useEffect(() => {
     const handleOpenChat = (e) => {
       const order = e.detail;
+      const currentUser = getUser();
+      const partnerName =
+        currentUser?.role === "buyer"
+          ? order.farmerId?.name || order.buyerId?.name
+          : order.buyerId?.name || order.farmerId?.name;
       setOpen(true);
       setActiveChat({
         orderId: order._id,
         orderCode: order.orderCode || order._id.slice(-6).toUpperCase(),
-        partnerName: order.buyerId?.name || order.farmerId?.name || "User",
+        partnerName: partnerName || "User",
       });
     };
     window.addEventListener("open-chat", handleOpenChat);

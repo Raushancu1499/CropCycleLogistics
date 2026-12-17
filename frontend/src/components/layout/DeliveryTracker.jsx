@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useSocketEvents } from "../../utils/useSocket";
 
 const STATUS_ICONS = {
@@ -20,11 +20,13 @@ const STATUS_COLORS = {
 const S = {
   container: {
     position: "fixed",
-    top: "80px",
-    right: "20px",
+    top: "70px",
+    right: "12px",
+    left: "12px",
     zIndex: 1300,
     display: "flex",
     flexDirection: "column",
+    alignItems: "flex-end",
     gap: "10px",
     pointerEvents: "none",
   },
@@ -32,9 +34,8 @@ const S = {
     background: "#fff",
     borderRadius: "14px",
     boxShadow: "0 8px 32px rgba(0,0,0,0.15)",
-    padding: "14px 18px",
-    minWidth: "280px",
-    maxWidth: "340px",
+    padding: "12px 14px",
+    width: "min(340px, 100%)",
     borderLeft: `4px solid ${color}`,
     display: "flex",
     alignItems: "flex-start",

@@ -91,14 +91,10 @@ export default function MyRequests() {
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">My requests</span>
-          <h1>Compare farmer responses and choose the right sourcing partner.</h1>
-          <p>
-            Each request now works like a real sourcing board: farmers can respond
-            with price, quantity, delivery mode, and earliest fulfillment date.
-          </p>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>My Requests</h1>
+          <p>Compare farmer quotes and select a supplier.</p>
         </div>
       </section>
 
@@ -106,24 +102,20 @@ export default function MyRequests() {
 
       <section className="card-grid">
         <article className="metric-card">
-          <div className="metric-label">Live requests</div>
+          <div className="metric-label">Live Requests</div>
           <div className="metric-value">{stats.live}</div>
-          <div className="metric-caption">Requests still open, in review, or matched.</div>
         </article>
         <article className="metric-card">
-          <div className="metric-label">Matched suppliers</div>
+          <div className="metric-label">Matched</div>
           <div className="metric-value">{stats.matched}</div>
-          <div className="metric-caption">Requests where you have already selected a farmer.</div>
         </article>
         <article className="metric-card">
-          <div className="metric-label">Waiting for first response</div>
+          <div className="metric-label">Waiting</div>
           <div className="metric-value">{stats.awaitingResponse}</div>
-          <div className="metric-caption">Requests that still need farmer interest.</div>
         </article>
         <article className="metric-card">
-          <div className="metric-label">Total responses</div>
+          <div className="metric-label">Total Quotes</div>
           <div className="metric-value">{stats.totalResponses}</div>
-          <div className="metric-caption">Farmer proposals received across your request board.</div>
         </article>
       </section>
 

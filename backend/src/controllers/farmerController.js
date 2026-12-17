@@ -11,6 +11,7 @@ export const getFarmerProfile = async (req, res) => {
     const products = await Product.find({
       farmerId: req.params.id,
       quantity: { $gt: 0 },
+      isCustomOrder: { $ne: true },
     })
       .select("name quantity unit pricePerUnit image location description")
       .sort({ createdAt: -1 });

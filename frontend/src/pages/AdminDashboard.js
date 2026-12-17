@@ -7,6 +7,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { useLocation } from "react-router-dom";
 import AppFrame from "../components/layout/AppFrame";
 import {
   apiFetch,
@@ -36,6 +37,7 @@ const bodyCell = {
 };
 
 export default function AdminDashboard() {
+  const location = useLocation();
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -66,6 +68,12 @@ export default function AdminDashboard() {
   useEffect(() => {
     loadDashboard();
   }, []);
+
+  useEffect(() => {
+    if (!loading && location.hash === "#ad-revenue") {
+      document.getElementById("ad-revenue")?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [loading, location.hash]);
 
   const metrics = useMemo(() => {
     if (!dashboard) return [];
@@ -246,7 +254,7 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="surface-card soft">
+            <div id="ad-revenue" className="surface-card soft">
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">Add ad revenue</span>
@@ -416,7 +424,7 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="surface-card soft">
+            <div id="ad-revenue" className="surface-card soft">
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">Recent orders</span>
@@ -497,7 +505,7 @@ export default function AdminDashboard() {
               </div>
             </div>
 
-            <div className="surface-card soft">
+            <div id="ad-revenue" className="surface-card soft">
               <div className="section-heading">
                 <div>
                   <span className="eyebrow">Insurance desk</span>

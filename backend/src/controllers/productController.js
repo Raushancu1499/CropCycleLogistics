@@ -1,7 +1,12 @@
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import Product from "../models/Product.js";
 import Order from "../models/order.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const uploadsDir = path.resolve(__dirname, "../../uploads");
 
 export const addProduct = async (req, res) => {
   try {
@@ -13,8 +18,16 @@ export const addProduct = async (req, res) => {
     const normalizedQuantity = Number(quantity);
     const normalizedPrice = Number(pricePerUnit);
 
-    if (!name || !normalizedQuantity || !unit || !normalizedPrice || !location) {
-      return res.status(400).json({ message: "Please fill all required fields" });
+    if (
+      !name?.trim() ||
+      !unit ||
+      !location?.trim() ||
+      !Number.isFinite(normalizedQuantity) ||
+      normalizedQuantity <= 0 ||
+      !Number.isFinite(normalizedPrice) ||
+      normalizedPrice < 0
+    ) {
+      return res.status(400).json({ message: "Please fill all required fields with valid values" });
     }
 
     const product = await Product.create({
@@ -43,7 +56,10 @@ export const addProduct = async (req, res) => {
 
 export const getAllProducts = async (req, res) => {
   try {
-    const products = await Product.find({ quantity: { $gt: 0 } })
+    const products = await Product.find({
+      quantity: { $gt: 0 },
+      isCustomOrder: { $ne: true },
+    })
       .populate("farmerId", "name location phone")
       .sort({ createdAt: -1 });
 
@@ -60,7 +76,10 @@ export const getFarmerInventory = async (req, res) => {
       return res.status(403).json({ message: "Only farmers can view inventory" });
     }
 
-    const products = await Product.find({ farmerId: req.user.id }).sort({ createdAt: -1 });
+    const products = await Product.find({
+      farmerId: req.user.id,
+      isCustomOrder: { $ne: true },
+    }).sort({ createdAt: -1 });
     res.json(Array.isArray(products) ? products : []);
   } catch (error) {
     console.error("Error fetching farmer inventory:", error);
@@ -91,7 +110,7 @@ export const deleteProduct = async (req, res) => {
     }
 
     if (product.image) {
-      const fullPath = path.join(process.cwd(), "uploads", path.basename(product.image));
+      const fullPath = path.join(uploadsDir, path.basename(product.image));
       if (fs.existsSync(fullPath)) {
         fs.unlinkSync(fullPath);
       }

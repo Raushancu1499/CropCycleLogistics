@@ -17,7 +17,7 @@ export const getUser = () => {
   }
 };
 
-export const isLoggedIn = () => Boolean(getToken());
+export const isLoggedIn = () => Boolean(getToken() && getUser()?.role);
 
 export const saveSession = ({ token, user }) => {
   localStorage.setItem("token", token);
@@ -115,6 +115,16 @@ export async function apiFetch(path, options = {}) {
     : await response.text();
 
   if (!response.ok) {
+    if (
+      response.status === 401 &&
+      !path.startsWith("/auth/login") &&
+      !path.startsWith("/auth/register")
+    ) {
+      clearSession();
+      if (typeof window !== "undefined" && window.location.pathname !== "/login") {
+        window.location.replace("/login");
+      }
+    }
     const message =
       (typeof data === "object" && (data.message || data.error)) ||
       (typeof data === "string" && data) ||

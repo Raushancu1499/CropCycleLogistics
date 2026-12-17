@@ -1,6 +1,6 @@
+import "dotenv/config";
 import { createServer } from "http";
 import express from "express";
-import dotenv from "dotenv";
 import cors from "cors";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -16,7 +16,6 @@ import farmerRoutes from "./routes/farmerRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
 import chatRoutes from "./routes/chatRoutes.js";
 
-dotenv.config();
 connectDB();
 
 const app = express();

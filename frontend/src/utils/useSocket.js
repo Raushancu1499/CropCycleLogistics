@@ -9,20 +9,28 @@ const SOCKET_URL =
     : "http://localhost:5000";
 
 let sharedSocket = null;
+let sharedSocketToken = "";
 
 /**
  * Returns (and lazily creates) a single shared socket connection.
  * The socket is authenticated via the JWT stored in localStorage.
  */
 export function getSocket() {
+  const token = getToken();
+  if (sharedSocket && sharedSocketToken !== token) {
+    sharedSocket.disconnect();
+    sharedSocket = null;
+  }
+
   if (!sharedSocket || sharedSocket.disconnected) {
-    const token = getToken();
+    sharedSocketToken = token;
     sharedSocket = io(SOCKET_URL, {
       auth: { token },
-      reconnection: true,
+      autoConnect: Boolean(token),
+      reconnection: Boolean(token),
       reconnectionDelay: 1000,
       reconnectionAttempts: 10,
-      transports: ["websocket"],
+      transports: ["websocket", "polling"],
     });
   }
   return sharedSocket;
@@ -32,6 +40,7 @@ export function disconnectSocket() {
   if (sharedSocket) {
     sharedSocket.disconnect();
     sharedSocket = null;
+    sharedSocketToken = "";
   }
 }
 

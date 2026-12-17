@@ -9,7 +9,6 @@ import {
   formatDate,
   statusLabel,
 } from "../utils/api";
-import { getSocket } from "../utils/useSocket";
 
 const toneClass = (status) => {
   if (status === "approved" || status === "delivered") return "success";
@@ -46,21 +45,9 @@ export default function FarmerOrders() {
       .reduce((sum, item) => sum + Number(item.totalCost || 0), 0);
 
     return [
-      {
-        label: "Total orders",
-        value: orders.length,
-        caption: "All incoming buyer orders in your sales pipeline.",
-      },
-      {
-        label: "Orders in motion",
-        value: activeOrders,
-        caption: "Orders still waiting for approval, dispatch, or delivery.",
-      },
-      {
-        label: "Delivered revenue",
-        value: formatCurrency(deliveredValue),
-        caption: "Value realized from completed deliveries.",
-      },
+      { label: "Total Orders", value: orders.length },
+      { label: "In Progress", value: activeOrders },
+      { label: "Delivered Earnings", value: formatCurrency(deliveredValue) },
     ];
   }, [orders]);
 
@@ -71,8 +58,6 @@ export default function FarmerOrders() {
         method: "PUT",
         body: JSON.stringify({ status }),
       });
-      // Emit real-time update so buyers see it instantly
-      getSocket().emit("update_delivery_status", { orderId: id, status });
       await loadOrders();
     } catch (updateError) {
       setError(updateError.message);
@@ -81,32 +66,28 @@ export default function FarmerOrders() {
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Farmer orders</span>
-          <h1>Move buyer orders through approval, dispatch, and delivery with less friction.</h1>
-          <p>
-            Track order status, keep buyer details close at hand, and update the
-            delivery pipeline from one dedicated operations view.
-          </p>
-          <div className="button-row">
-            <button
-              type="button"
-              className="button button-primary"
-              onClick={() => navigate("/inventory")}
-            >
-              Manage inventory
-              <ShoppingBag size={16} />
-            </button>
-            <button
-              type="button"
-              className="button button-secondary"
-              onClick={() => navigate("/buyer-requests")}
-            >
-              Review demand board
-              <ClipboardList size={16} />
-            </button>
-          </div>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>Incoming Orders</h1>
+          <p>Approve orders, update delivery status, and message buyers.</p>
+        </div>
+        <div className="button-row">
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => navigate("/inventory")}
+          >
+            My Crops
+            <ShoppingBag size={16} />
+          </button>
+          <button
+            type="button"
+            className="button button-secondary"
+            onClick={() => navigate("/buyer-requests")}
+          >
+            Buyer Requests
+            <ClipboardList size={16} />
+          </button>
         </div>
       </section>
 
@@ -115,7 +96,6 @@ export default function FarmerOrders() {
           <article key={metric.label} className="metric-card">
             <div className="metric-label">{metric.label}</div>
             <div className="metric-value">{metric.value}</div>
-            <div className="metric-caption">{metric.caption}</div>
           </article>
         ))}
       </section>

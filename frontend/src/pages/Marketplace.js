@@ -36,6 +36,7 @@ export default function Marketplace() {
     deliveryMode: "buyer_pickup",
     distanceKm: "",
   });
+  const [orderError, setOrderError] = useState("");
   const [orderLoading, setOrderLoading] = useState(false);
 
   useEffect(() => {
@@ -79,37 +80,36 @@ export default function Marketplace() {
 
   const marketplaceStats = useMemo(
     () => [
-      {
-        label: "Active listings",
-        value: products.length,
-        caption: "Products currently visible to buyers.",
-      },
-      {
-        label: "Farmer network",
-        value: new Set(products.map((item) => item.farmerId?._id)).size,
-        caption: "Distinct farmers listed in the marketplace.",
-      },
-      {
-        label: "Locations covered",
-        value: new Set(products.map((item) => item.location || item.farmerId?.location)).size,
-        caption: "Trading areas represented in the current catalog.",
-      },
+      { label: "Available Crops", value: products.length },
+      { label: "Farmers", value: new Set(products.map((item) => item.farmerId?._id)).size },
+      { label: "Locations", value: new Set(products.map((item) => item.location || item.farmerId?.location)).size },
     ],
     [products]
   );
 
   const placeOrder = async () => {
+    const qty = Number(orderForm.quantity);
+    if (!Number.isFinite(qty) || qty <= 0) {
+      setOrderError("Please enter a valid positive quantity.");
+      return;
+    }
+    if (qty > Number(selectedProduct.quantity)) {
+      setOrderError(`Only ${selectedProduct.quantity} ${selectedProduct.unit} available.`);
+      return;
+    }
+
     try {
       setOrderLoading(true);
+      setOrderError("");
       await apiFetch("/orders", {
         method: "POST",
         body: JSON.stringify({
           productId: selectedProduct._id,
-          quantity: Number(orderForm.quantity),
+          quantity: qty,
           deliveryMode: orderForm.deliveryMode,
           distanceKm:
             orderForm.deliveryMode === "farmer_delivery"
-              ? Number(orderForm.distanceKm || 0)
+              ? Math.max(Number(orderForm.distanceKm || 0), 0)
               : 0,
         }),
       });
@@ -117,7 +117,7 @@ export default function Marketplace() {
       setOrderForm({ quantity: "", deliveryMode: "buyer_pickup", distanceKm: "" });
       navigate("/buyer-orders");
     } catch (placeError) {
-      setError(placeError.message);
+      setOrderError(placeError.message);
     } finally {
       setOrderLoading(false);
     }
@@ -125,44 +125,40 @@ export default function Marketplace() {
 
   return (
     <AppFrame>
-      <section className="hero-banner">
-        <div className="hero-copy">
-          <span className="eyebrow">Marketplace</span>
-          <h1>Discover fresh crop listings with cleaner filters and clearer pricing.</h1>
-          <p>
-            Browse farmer inventory by location, compare price per unit, and place
-            orders with pickup or delivery planning.
-          </p>
-          <div className="button-row">
-            {isBuyer ? (
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={() => navigate("/request-produce")}
-              >
-                Post demand request
-                <ArrowRight size={16} />
-              </button>
-            ) : isFarmer ? (
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={() => navigate("/inventory")}
-              >
-                Manage my listings
-                <Package size={16} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="button button-primary"
-                onClick={() => navigate("/admin-dashboard")}
-              >
-                Review platform data
-                <ArrowRight size={16} />
-              </button>
-            )}
-          </div>
+      <section className="page-header">
+        <div className="page-header-copy">
+          <h1>Marketplace</h1>
+          <p>Browse available crops by location and price.</p>
+        </div>
+        <div className="button-row">
+          {isBuyer ? (
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={() => navigate("/request-produce")}
+            >
+              Post Request
+              <ArrowRight size={16} />
+            </button>
+          ) : isFarmer ? (
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={() => navigate("/inventory")}
+            >
+              My Crops
+              <Package size={16} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={() => navigate("/admin-dashboard")}
+            >
+              Admin Dashboard
+              <ArrowRight size={16} />
+            </button>
+          )}
         </div>
       </section>
 
@@ -171,7 +167,6 @@ export default function Marketplace() {
           <article key={metric.label} className="metric-card">
             <div className="metric-label">{metric.label}</div>
             <div className="metric-value">{metric.value}</div>
-            <div className="metric-caption">{metric.caption}</div>
           </article>
         ))}
       </section>
@@ -285,7 +280,11 @@ export default function Marketplace() {
                     <button
                       type="button"
                       className="button button-primary"
-                      onClick={() => setSelectedProduct(product)}
+                      onClick={() => {
+                        setOrderError("");
+                        setOrderForm({ quantity: "", deliveryMode: "buyer_pickup", distanceKm: "" });
+                        setSelectedProduct(product);
+                      }}
                     >
                       Order now
                       <Store size={16} />
@@ -332,11 +331,16 @@ export default function Marketplace() {
               <button
                 type="button"
                 className="button button-secondary"
-                onClick={() => setSelectedProduct(null)}
+                onClick={() => {
+                  setSelectedProduct(null);
+                  setOrderError("");
+                }}
               >
                 Close
               </button>
             </div>
+
+            {orderError && <div className="alert error">{orderError}</div>}
 
             <div className="form-grid">
               <label className="field">
@@ -386,9 +390,15 @@ export default function Marketplace() {
             <div className="surface-card soft" style={{ marginTop: 18 }}>
               <div className="button-row" style={{ justifyContent: "space-between" }}>
                 <div>
-                  <div className="metric-label">Price</div>
+                  <div className="metric-label">Estimated total</div>
                   <div className="price-tag">
-                    {formatCurrency(selectedProduct.pricePerUnit)} / {selectedProduct.unit}
+                    {formatCurrency(
+                      Math.max(Number(orderForm.quantity || 0), 0) *
+                        Number(selectedProduct.pricePerUnit || 0) +
+                        (orderForm.deliveryMode === "farmer_delivery"
+                          ? Math.max(Number(orderForm.distanceKm || 0), 0) * 8
+                          : 0)
+                    )}
                   </div>
                 </div>
                 <div>
@@ -396,7 +406,7 @@ export default function Marketplace() {
                   <div className="detail-stack">
                     <Truck size={16} />
                     {orderForm.deliveryMode === "farmer_delivery"
-                      ? "Farmer delivery"
+                      ? "Farmer delivery (₹8/km)"
                       : "Buyer pickup"}
                   </div>
                 </div>
